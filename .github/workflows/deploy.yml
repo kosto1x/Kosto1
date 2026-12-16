@@ -32,8 +32,51 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Build production bundle
+      - name: Build production web bundle
         run: npm run build
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Install Android SDK components
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Copy web bundle into Android assets
+        run: |
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets/www
+          cp -r dist/* android/app/src/main/assets/www/
+
+      - name: Build and sign Android APK
+        run: |
+          cd android
+          gradle assembleRelease --no-daemon
+          cd ..
+          "$ANDROID_HOME/build-tools/34.0.0/zipalign" -p -f 4 \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk \
+            android/app-release-aligned.apk
+          keytool -genkeypair -noprompt \
+            -keystore android/release.keystore \
+            -alias gnsp2p \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass gnsp2p123 -keypass gnsp2p123 \
+            -dname "CN=GNS P2P, O=GNS Network, C=BD"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
+            --ks android/release.keystore \
+            --ks-pass pass:gnsp2p123 \
+            --key-pass pass:gnsp2p123 \
+            --out dist/GNS-P2P.apk \
+            android/app-release-aligned.apk
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -132,6 +132,8 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
   const [withdrawPageError, setWithdrawPageError] = useState<string | null>(null);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [apkChecking, setApkChecking] = useState(false);
+  const [apkReady, setApkReady] = useState<boolean | null>(null);
 
   useEffect(() => {
     document.title = 'GNS P2P';
@@ -180,6 +182,33 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
     const nextRunning = !nodeState.nodeRunning;
     updateNode({ ...nodeState, nodeRunning: nextRunning });
     showToast(nextRunning ? 'Node started.' : 'Node stopped.');
+  };
+
+  const handleDownloadApk = async () => {
+    setApkChecking(true);
+    try {
+      const res = await fetch('./GNS-P2P.apk', { method: 'HEAD', cache: 'no-store' });
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      const contentLength = Number(res.headers.get('content-length') || '0');
+      const isBinary =
+        res.ok && !contentType.includes('text/html') && (contentLength === 0 || contentLength > 50000);
+      setApkReady(isBinary);
+      setInfoModal('download');
+      if (isBinary) {
+        const link = document.createElement('a');
+        link.href = './GNS-P2P.apk';
+        link.download = 'GNS-P2P.apk';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Downloading GNS-P2P.apk...');
+      }
+    } catch {
+      setApkReady(false);
+      setInfoModal('download');
+    } finally {
+      setApkChecking(false);
+    }
   };
 
   const handleActivatePackage = (pkg: NodePackage, qty = 1) => {
@@ -1900,7 +1929,13 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
                   <button
                     key={item.key}
                     type="button"
-                    onClick={() => setInfoModal(item.key)}
+                    onClick={() => {
+                      if (item.key === 'download') {
+                        void handleDownloadApk();
+                      } else {
+                        setInfoModal(item.key);
+                      }
+                    }}
                     className="group flex flex-col items-center cursor-pointer"
                   >
                     <div className="w-14 h-14 rounded-[14px] bg-[#F7F8FA] group-hover:bg-[#EEF7F1] flex items-center justify-center transition-colors">
@@ -2884,10 +2919,55 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
                   </p>
                 )}
                 {infoModal === 'download' && (
-                  <p>
-                    Install GNS P2P directly on your Android or iOS home screen using your browser
-                    menu (&ldquo;Add to Home Screen&rdquo;) for instant node access.
-                  </p>
+                  <div className="space-y-3.5">
+                    <div className="flex items-center gap-3 p-3 rounded-[12px] bg-[#F5FBF7] border border-[#D4EFE0]">
+                      <div className="w-12 h-12 rounded-[12px] bg-white border border-[#CBEBD7] flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8" aria-hidden="true">
+                          <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#1FB663" />
+                          <polygon points="24,13 33,18.2 33,29.8 24,35 15,29.8 15,18.2" fill="#FFFFFF" />
+                        </svg>
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[15.5px] font-semibold text-[#181A1F]">
+                          GNS P2P Android App
+                        </div>
+                        <div className="text-[12px] text-[#7D8490]">
+                          Official APK · v1.0.0 · Android 7.0+
+                        </div>
+                      </div>
+                    </div>
+
+                    {apkReady ? (
+                      <>
+                        <p className="text-[13px] text-[#169C4E] font-medium">
+                          GNS-P2P.apk download started. Open the downloaded file to install on your Android device.
+                        </p>
+                        <a
+                          href="./GNS-P2P.apk"
+                          download="GNS-P2P.apk"
+                          className="w-full h-[46px] rounded-[10px] bg-[#1EB563] hover:bg-[#169C4E] text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition-colors"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>Download GNS-P2P.apk</span>
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-[13px] text-[#4B5563]">
+                          The signed Android package (<span className="font-medium text-[#181A1F]">GNS-P2P.apk</span>) is built automatically and served on your live GitHub Pages URL right after pushing to <span className="font-medium text-[#181A1F]">main</span>.
+                        </p>
+                        <button
+                          type="button"
+                          disabled={apkChecking}
+                          onClick={() => void handleDownloadApk()}
+                          className="w-full h-[46px] rounded-[10px] bg-[#1EB563] hover:bg-[#169C4E] disabled:opacity-60 text-white font-semibold text-[15px] flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>{apkChecking ? 'Checking...' : 'Download GNS-P2P.apk'}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 )}
                 {infoModal === 'support' && (
                   <p>
@@ -2901,13 +2981,15 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
                     multi-tier team referral commissions.
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setInfoModal(null)}
-                  className="w-full h-[44px] mt-2 rounded-[10px] bg-[#1EB563] text-white font-semibold cursor-pointer"
-                >
-                  OK
-                </button>
+                {infoModal !== 'download' && (
+                  <button
+                    type="button"
+                    onClick={() => setInfoModal(null)}
+                    className="w-full h-[44px] mt-2 rounded-[10px] bg-[#1EB563] text-white font-semibold cursor-pointer"
+                  >
+                    OK
+                  </button>
+                )}
               </div>
             )}
           </div>
