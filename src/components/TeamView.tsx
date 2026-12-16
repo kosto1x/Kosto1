@@ -16,7 +16,7 @@ interface TeamViewProps {
   user: UserAccount;
   onCopyText: (text: string, label: string) => void;
   onOpenInvitePage: () => void;
-  onOpenWalletTab: () => void;
+  onOpenCommissions: () => void;
 }
 
 interface LevelSpec {
@@ -144,7 +144,7 @@ export function TeamView({
   user,
   onCopyText,
   onOpenInvitePage,
-  onOpenWalletTab,
+  onOpenCommissions,
 }: TeamViewProps) {
   const [selectedLevel, setSelectedLevel] = useState<number>(user.level ?? 0);
   const [copiedCodeInline, setCopiedCodeInline] = useState(false);
@@ -167,11 +167,11 @@ export function TeamView({
         <GnsLogo size="sm" />
         <button
           type="button"
-          onClick={onOpenWalletTab}
-          aria-label="Wallet overview"
-          className="w-8 h-8 flex items-center justify-center rounded-[8px] border border-[#CBEBD7] bg-[#F5FCF8] text-[#1C9C54] hover:bg-[#E7F7EE] cursor-pointer transition-colors"
+          onClick={onOpenCommissions}
+          aria-label="Team commissions"
+          className="w-9 h-9 flex items-center justify-center rounded-full text-[#34BE72] hover:bg-[#ECF9F1] cursor-pointer transition-colors"
         >
-          <Wallet className="w-[17px] h-[17px]" strokeWidth={1.85} />
+          <Wallet className="w-[22px] h-[22px]" strokeWidth={1.9} />
         </button>
       </div>
 

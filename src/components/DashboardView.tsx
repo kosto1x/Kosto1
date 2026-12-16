@@ -59,7 +59,14 @@ interface DashboardViewProps {
 }
 
 type BottomTab = 'home' | 'packages' | 'node' | 'team' | 'profile';
-type ProfileSubPage = null | 'transactions' | 'invite' | 'kyc' | 'settings' | 'withdraw';
+type ProfileSubPage =
+  | null
+  | 'transactions'
+  | 'invite'
+  | 'kyc'
+  | 'settings'
+  | 'withdraw'
+  | 'commissions';
 type TxFilter = 'all' | 'deposit' | 'withdraw' | 'income';
 type SettingsModalType = null | 'loginPass' | 'fundPass' | 'email' | 'withdrawAddr';
 type InfoModalType =
@@ -1331,6 +1338,112 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
     );
   }
 
+  if (profileSubPage === 'commissions') {
+    const commissionRules = [
+      { gen: '1', rate: '6%' },
+      { gen: '2', rate: '2%' },
+      { gen: '3', rate: '1%' },
+    ];
+    const pkgCols = ['CP-T0', 'CP-T1', 'CP-T2', 'CP-T3', 'CP-T4', 'CP-T5', 'CP-T6'];
+    const genRows = [
+      { key: 'a', label: 'A-level members', isTotal: false },
+      { key: 'b', label: 'B-level members', isTotal: false },
+      { key: 'c', label: 'C-level members', isTotal: false },
+      { key: 'total', label: 'Total', isTotal: true },
+    ];
+
+    return (
+      <div className="min-h-dvh bg-white text-[#181A1F]">
+        <header className="sticky top-0 z-30 bg-white border-b border-[#F1F3F5]">
+          <div className="max-w-[560px] mx-auto px-3 h-[54px] flex items-center relative">
+            <button
+              type="button"
+              onClick={() => setProfileSubPage(null)}
+              aria-label="Back to Team"
+              className="w-10 h-10 flex items-center justify-center text-[#181A1F] hover:bg-[#F5F7F8] rounded-full cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" strokeWidth={2} />
+            </button>
+            <h1 className="absolute left-1/2 -translate-x-1/2 text-[17px] font-semibold text-[#181A1F]">
+              Team commissions
+            </h1>
+          </div>
+        </header>
+
+        <main className="max-w-[560px] mx-auto px-4 pt-4 pb-10 space-y-5">
+          {/* Commission rules */}
+          <div>
+            <h2 className="text-[21px] font-bold text-[#1E9E56] leading-tight mb-2.5">
+              Commission rules
+            </h2>
+            <div className="rounded-[12px] border-[1.2px] border-[#42BE78] bg-[#EEFBF3] grid grid-cols-3 divide-x divide-[#8ADBA9] overflow-hidden">
+              {commissionRules.map((item) => (
+                <div key={item.gen} className="py-3.5 px-2 text-center">
+                  <div className="text-[12px] text-[#7D8490] leading-tight tabular-nums">
+                    {item.gen}
+                  </div>
+                  <div className="mt-1.5 text-[12px] text-[#7D8490] leading-tight">
+                    gen
+                  </div>
+                  <div className="mt-2 text-[18px] font-bold text-[#1E9E56] leading-none tabular-nums">
+                    {item.rate}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Packages held by members within three generations */}
+          <div>
+            <h2 className="text-[21px] font-bold text-[#1E9E56] leading-[1.22] mb-3">
+              Packages held by members within three generations
+            </h2>
+            <div className="rounded-[14px] border-[1.2px] border-[#42BE78] bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[440px] border-collapse text-[11.5px]">
+                  <thead>
+                    <tr className="bg-[#D0F5DD] text-[#1E9E56] border-b border-[#63CB8D]">
+                      <th className="py-2.5 pl-3 pr-2 text-left font-medium w-[132px]" />
+                      {pkgCols.map((col) => (
+                        <th key={col} className="py-2.5 px-1.5 text-center font-medium tabular-nums">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#98DFB2]">
+                    {genRows.map((row) => (
+                      <tr key={row.key} className="bg-white">
+                        <td className="py-3 pl-3 pr-2 text-[#6B7280] font-normal whitespace-nowrap">
+                          <span className="inline-flex items-center gap-2">
+                            {row.isTotal ? (
+                              <Box className="w-4 h-4 text-[#8C929C] shrink-0" strokeWidth={1.65} />
+                            ) : (
+                              <User className="w-4 h-4 text-[#8C929C] shrink-0" strokeWidth={1.65} />
+                            )}
+                            <span>{row.label}</span>
+                          </span>
+                        </td>
+                        {pkgCols.map((col) => (
+                          <td
+                            key={col}
+                            className="py-3 px-1.5 text-center text-[#1E9E56] font-medium tabular-nums"
+                          >
+                            0
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   // Full-screen Sub-pages (Transactions & Invite link) matching the uploaded screenshots
   if (profileSubPage === 'invite') {
     return (
@@ -2423,7 +2536,7 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
             user={user}
             onCopyText={copyText}
             onOpenInvitePage={() => setProfileSubPage('invite')}
-            onOpenWalletTab={() => setActiveTab('profile')}
+            onOpenCommissions={() => setProfileSubPage('commissions')}
           />
         )}
 
