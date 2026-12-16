@@ -37,6 +37,7 @@ import { GnsLogo } from './GnsLogo';
 import { HomeHeroBanner } from './HomeHeroBanner';
 import { NodeEmblem } from './NodeEmblem';
 import { PackageArtwork } from './PackageArtwork';
+import { TeamView } from './TeamView';
 import {
   PAYMENT_NETWORKS,
   PaymentNetworkId,
@@ -45,7 +46,6 @@ import {
 import {
   LEADER_REWARDS,
   NODE_PACKAGES,
-  SAMPLE_TEAM,
   generateAuthenticatorKey,
   getNodeState,
   resetUserPassword,
@@ -93,7 +93,6 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
   const [lang, setLang] = useState<'EN' | 'BN'>('EN');
   const [nodeState, setNodeState] = useState<NodeState>(() => getNodeState(user.username));
   const [infoModal, setInfoModal] = useState<InfoModalType>(null);
-  const [copiedCode, setCopiedCode] = useState(false);
 
   // Wallet modal state
   const [walletAction, setWalletAction] = useState<'deposit' | 'withdraw' | 'transfer'>('deposit');
@@ -486,9 +485,7 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
 
   const copyText = (text: string, label: string) => {
     navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedCode(true);
     showToast(`${label} copied`);
-    window.setTimeout(() => setCopiedCode(false), 1800);
   };
 
   const activePackage =
@@ -1306,7 +1303,7 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
   }
 
   // Full-screen Sub-pages (Transactions & Invite link) matching the uploaded screenshots
-  if (activeTab === 'profile' && profileSubPage === 'invite') {
+  if (profileSubPage === 'invite') {
     return (
       <div className="min-h-dvh bg-white text-[#181A1F]">
         {toastMsg && (
@@ -1654,8 +1651,8 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
 
   return (
     <div className="min-h-dvh bg-[#FFFFFF] text-[#181A1F] pb-[72px]">
-      {/* Top App Bar (shown on Home and Team; Packages, Node, Profile have dedicated headers matching screenshots) */}
-      {activeTab !== 'profile' && activeTab !== 'packages' && activeTab !== 'node' && (
+      {/* Top App Bar (Home has Welcome header; Packages, Node, Team, Profile have dedicated headers) */}
+      {activeTab === 'home' && (
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-[#F1F3F5]">
           <div className="max-w-[560px] mx-auto px-4 h-[54px] flex items-center justify-between gap-3">
             <button
@@ -2195,12 +2192,38 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
               </h1>
 
               {/* Top Node ID & Power Toggle Card */}
-              <div className="mt-4 rounded-[14px] bg-gradient-to-r from-[#E6F8EE] via-[#EFFAF3] to-[#DDF5E8] border border-[#D4EFE0] p-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-[62px] h-[52px] rounded-[10px] overflow-hidden shrink-0">
-                    <PackageArtwork code={activePackage.code} variant="card" />
+              <div
+                className={`mt-4 relative rounded-[14px] bg-[#EBFBF0] border px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                  nodeState.nodeRunning ? 'border-[#BEEBD0]' : 'border-[#DDE5E0]'
+                }`}
+              >
+                {nodeState.nodeRunning && (
+                  <svg
+                    className="pointer-events-none absolute -inset-[1px] w-[calc(100%+2px)] h-[calc(100%+2px)]"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="1"
+                      y="1"
+                      rx="13"
+                      ry="13"
+                      fill="none"
+                      stroke="#24B766"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      pathLength={100}
+                      strokeDasharray="11 89"
+                      className="animate-gns-border-trace"
+                      style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }}
+                    />
+                  </svg>
+                )}
+
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-[78px] h-[64px] rounded-[10px] overflow-hidden shrink-0 shadow-[0_1px_4px_rgba(24,163,88,0.08)]">
+                    <PackageArtwork code={activePackage.code} variant="thumb" />
                   </div>
-                  <span className="text-[16px] font-semibold text-[#181A1F] tabular-nums truncate">
+                  <span className="text-[17px] font-medium text-[#181A1F] tabular-nums truncate">
                     GNS-{user.uid || '9872723'}
                   </span>
                 </div>
@@ -2211,18 +2234,18 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
                   aria-checked={nodeState.nodeRunning}
                   aria-label="Toggle node power"
                   onClick={toggleNode}
-                  className={`relative w-[64px] h-[34px] rounded-full p-[3px] shrink-0 transition-colors cursor-pointer ${
-                    nodeState.nodeRunning ? 'bg-[#22BA68]' : 'bg-[#D1D5DB]'
+                  className={`relative w-[68px] h-[36px] rounded-full p-[3px] shrink-0 transition-colors cursor-pointer ${
+                    nodeState.nodeRunning ? 'bg-[#33B96D]' : 'bg-[#D4D8DF]'
                   }`}
                 >
                   <span
-                    className={`w-[28px] h-[28px] rounded-full bg-white shadow-sm flex items-center justify-center transition-transform ${
-                      nodeState.nodeRunning ? 'translate-x-[30px]' : 'translate-x-0'
+                    className={`w-[30px] h-[30px] rounded-full bg-white shadow-sm flex items-center justify-center transition-transform ${
+                      nodeState.nodeRunning ? 'translate-x-[32px]' : 'translate-x-0'
                     }`}
                   >
                     <Power
-                      className={`w-[15px] h-[15px] ${
-                        nodeState.nodeRunning ? 'text-[#22BA68]' : 'text-[#9CA3AF]'
+                      className={`w-[16px] h-[16px] ${
+                        nodeState.nodeRunning ? 'text-[#33B96D]' : 'text-[#9CA3AF]'
                       }`}
                       strokeWidth={2.2}
                     />
@@ -2320,12 +2343,16 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
               </div>
 
               {/* Active Package Card */}
-              <div className="mt-3.5 rounded-[14px] bg-gradient-to-r from-[#E6F8EE] via-[#EFFAF3] to-[#DDF5E8] border border-[#D4EFE0] p-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-[96px] h-[70px] rounded-[10px] overflow-hidden shrink-0">
-                    <PackageArtwork code={activePackage.code} variant="card" />
+              <div className="mt-3.5 relative rounded-[14px] overflow-hidden bg-gradient-to-r from-[#D7F5E4] via-[#EBF9F1] to-[#F4FBF7] border border-[#D4EFE0] pr-3 flex items-center justify-between gap-3 min-h-[78px]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative w-[108px] h-[78px] shrink-0 overflow-hidden">
+                    <PackageArtwork code={activePackage.code} variant="thumb" />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-r from-transparent to-[#E3F7EC]"
+                    />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 py-2">
                     <div className="text-[15px] font-semibold text-[#181A1F] tabular-nums">
                       {activePackage.code} × {pkgQty}
                     </div>
@@ -2342,7 +2369,7 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
                   type="button"
                   onClick={toggleNode}
                   aria-label={nodeState.nodeRunning ? 'Stop node' : 'Start node'}
-                  className="w-[40px] h-[40px] rounded-[10px] bg-white/85 border border-[#D5EAD9] flex items-center justify-center shrink-0 hover:bg-white transition-colors cursor-pointer"
+                  className="w-[42px] h-[42px] rounded-[10px] bg-white/85 border border-[#D5EAD9] flex items-center justify-center shrink-0 hover:bg-white transition-colors cursor-pointer"
                 >
                   <Power
                     className={`w-[17px] h-[17px] ${
@@ -2357,55 +2384,12 @@ export function DashboardView({ user, onSignOut }: DashboardViewProps) {
         })()}
 
         {activeTab === 'team' && (
-          <section className="space-y-4 pt-1">
-            <div className="rounded-[14px] border border-[#E2E5EA] bg-white p-4">
-              <div className="text-[13px] text-[#7D8490]">Your Invite Code</div>
-              <div className="mt-2 flex items-center justify-between gap-3 bg-[#F7F8FA] rounded-[10px] px-4 py-3">
-                <span className="text-[20px] font-bold tracking-wider text-[#1C7C47] tabular-nums">
-                  {user.referralCode}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copyText(user.referralCode, 'Invite code')}
-                  className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#169C4E] cursor-pointer"
-                >
-                  {copiedCode ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy
-                    </>
-                  )}
-                </button>
-              </div>
-              <p className="mt-2.5 text-[12.5px] text-[#7D8490]">
-                Invited by code <span className="font-medium text-[#181A1F] tabular-nums">{user.inviteCodeUsed}</span>
-              </p>
-            </div>
-
-            <div className="rounded-[14px] border border-[#E2E5EA] bg-white overflow-hidden divide-y divide-[#EBEDF0]">
-              <div className="px-4 py-3 text-[14px] font-semibold text-[#181A1F]">
-                Network Members ({SAMPLE_TEAM.length})
-              </div>
-              {SAMPLE_TEAM.map((m) => (
-                <div key={m.username} className="px-4 py-3 flex items-center justify-between">
-                  <div>
-                    <div className="text-[14px] font-medium text-[#181A1F]">@{m.username}</div>
-                    <div className="text-[12px] text-[#7D8490]">
-                      Tier {m.level} · Joined {m.joinedAt}
-                    </div>
-                  </div>
-                  <div className="text-[13.5px] font-semibold tabular-nums text-[#169C4E]">
-                    +{m.contributionBdt.toFixed(2)} BDT
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <TeamView
+            user={user}
+            onCopyText={copyText}
+            onOpenInvitePage={() => setProfileSubPage('invite')}
+            onOpenWalletTab={() => setActiveTab('profile')}
+          />
         )}
 
         {/* PROFILE TAB */}

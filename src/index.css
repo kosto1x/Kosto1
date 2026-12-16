@@ -21,3 +21,17 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+@keyframes gns-border-trace {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.animate-gns-border-trace {
+  animation: gns-border-trace 4.2s linear infinite;
+}
+
